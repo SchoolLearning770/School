@@ -1,0 +1,1194 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>School Game Hub — Panic button included</title>
+  <style>
+    :root{
+      --bg:#0f1724;
+      --panel:#0b1220;
+      --accent:#60a5fa;
+      --card:#fff;
+      --danger:#ef4444;
+      --muted:#94a3b8;
+    }
+    *{box-sizing:border-box;font-family:Inter,system-ui,Segoe UI,Arial, Roboto, sans-serif}
+    body{margin:0;background:linear-gradient(180deg,#081022 0%, #04101a 100%);color:#e6eef8;min-height:100vh;display:flex;flex-direction:column}
+    header.topbar{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;padding:12px 18px;background:linear-gradient(180deg,rgba(0,0,0,0.2),transparent);backdrop-filter: blur(4px);z-index:20}
+    header .title{display:flex;align-items:center;gap:12px}
+    header h1{margin:0;font-size:18px}
+    #panicBtn{background:var(--danger);color:white;border:none;padding:10px 14px;border-radius:8px;cursor:pointer;font-weight:700;box-shadow:0 6px 18px rgba(239,68,68,0.18)}
+    #container{display:grid;grid-template-columns:320px 1fr;gap:18px;padding:18px;align-items:start}
+    aside.library{background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);border:1px solid rgba(255,255,255,0.03);padding:12px;border-radius:12px;box-shadow:0 8px 30px rgba(2,6,23,0.6)}
+    .games-grid{display:flex;flex-direction:column;gap:10px}
+    .game-card{display:flex;align-items:center;gap:12px;padding:10px;border-radius:10px;background:rgba(255,255,255,0.02);cursor:pointer;border:2px solid transparent}
+    .game-card:hover{border-color:rgba(96,165,250,0.12);transform:translateY(-2px)}
+    .game-card .meta{display:flex;flex-direction:column}
+    .game-card .title{font-weight:700}
+    .game-card .sub{font-size:12px;color:var(--muted)}
+    main.player{background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);border:1px solid rgba(255,255,255,0.03);padding:12px;border-radius:12px;box-shadow:0 8px 30px rgba(2,6,23,0.6);min-height:70vh;display:flex;flex-direction:column}
+    .player-header{display:flex;gap:12px;align-items:center;margin-bottom:8px}
+    .player-header h2{margin:0;font-size:16px}
+    .controls{margin-left:auto;display:flex;gap:8px}
+    button.btn{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--card);padding:8px 10px;border-radius:8px;cursor:pointer}
+    iframe#playerFrame{flex:1;border-radius:8px;border:1px solid rgba(255,255,255,0.03);width:100%;height:64vh;background:white}
+    .small{font-size:13px;color:var(--muted)}
+    footer{padding:12px 18px;color:var(--muted);font-size:13px}
+    @media (max-width:960px){
+      #container{grid-template-columns:1fr; padding:12px}
+      aside.library{order:2}
+      main.player{order:1}
+      iframe#playerFrame{height:56vh}
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar" role="banner">
+    <div class="title">
+      <h1>School Game Hub</h1>
+      <div class="small">Click a game to play — Panic button at top-right</div>
+    </div>
+    <div>
+      <button id="panicBtn" title="Panic — go to Google Docs (instant)">PANIC</button>
+    </div>
+  </header>
+
+  <div id="container">
+    <aside class="library" aria-label="Games library">
+      <h3 style="margin-top:0">Games & Tools</h3>
+      <div class="games-grid">
+        <div class="game-card" data-game="pvz" tabindex="0">
+          <div class="meta">
+            <div class="title">Plants vs Zombies (Mini)</div>
+            <div class="sub">Click to load — single-file HTML5 mini</div>
+          </div>
+        </div>
+
+        <div class="game-card" data-game="clash" tabindex="0">
+          <div class="meta">
+            <div class="title">Clash Royale (Mini)</div>
+            <div class="sub">Mini clash vs bots — click & deploy troops</div>
+          </div>
+        </div>
+
+        <div class="game-card" data-game="blox" tabindex="0">
+          <div class="meta">
+            <div class="title">Blox Fruits (Mini)</div>
+            <div class="sub">Simple HTML battle / upgrade demo</div>
+          </div>
+        </div>
+
+        <div class="game-card" data-game="bsod" tabindex="0">
+          <div class="meta">
+            <div class="title">Blue Screen (Fake)</div>
+            <div class="sub">Fake Chromebook update / BSOD animation</div>
+          </div>
+        </div>
+
+        <div class="game-card" data-game="writing" tabindex="0">
+          <div class="meta">
+            <div class="title">Writing AI</div>
+            <div class="sub">Generate stories, poems, blog posts from a prompt</div>
+          </div>
+        </div>
+
+        <div class="game-card" data-game="maths" tabindex="0">
+          <div class="meta">
+            <div class="title">Maths AI</div>
+            <div class="sub">Solve math expressions or simple equations for x</div>
+          </div>
+        </div>
+      </div>
+
+      <hr style="margin:12px 0;border:none;border-top:1px solid rgba(255,255,255,0.04)" />
+      <div class="small">Tip: use the "Open in new tab" button to play in a separate window.</div>
+    </aside>
+
+    <main class="player" role="main">
+      <div class="player-header">
+        <h2 id="playerTitle">No game loaded</h2>
+        <div class="controls">
+          <button id="openNew" class="btn" title="Open current game in a new tab">Open in new tab</button>
+          <button id="reloadGame" class="btn" title="Reload current game">Reload</button>
+        </div>
+      </div>
+
+      <iframe id="playerFrame" sandbox="allow-scripts allow-same-origin"></iframe>
+    </main>
+  </div>
+
+  <footer>Made for fun — single-file. Save as <code>index.html</code> and open in your browser.</footer>
+
+  <!-- Templates: each of these contains the full HTML for each mini-game.
+       When a game is loaded we copy its innerHTML into the iframe.srcdoc. -->
+
+  <template id="pvz">
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Mini Plants vs Zombies — HTML5</title>
+  <style>
+    :root{--bg:#e6f7ff;--panel:#f0f8ff;--grid:#cfe9ff}
+    *{box-sizing:border-box;font-family:Inter,system-ui,Segoe UI,Arial}
+    body{margin:0;background:linear-gradient(180deg,var(--bg),#bfeaff);display:flex;flex-direction:column;align-items:center;gap:12px;padding:18px}
+    h1{margin:0;font-size:20px}
+    .ui{display:flex;gap:12px;align-items:center}
+    #game-wrap{display:flex;gap:12px}
+    #left{background:var(--panel);padding:10px;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.08)}
+    #toolbar{display:flex;gap:8px;margin-bottom:8px}
+    .plant-btn{padding:6px 8px;border-radius:8px;border:2px solid transparent;cursor:pointer;background:white;min-width:84px;text-align:center}
+    .plant-btn.selected{border-color:#5aa6ff}
+    .plant-btn.disabled{opacity:.45;pointer-events:none}
+    #stats{Display:flex;flex-direction:column;gap:6px}
+    #sun-points{font-weight:700}
+    #canvas-wrap{background:linear-gradient(#dff3ff, #e6fbff);padding:8px;border-radius:10px}
+    canvas{display:block;background:transparent}
+    #right{width:220px;background:var(--panel);padding:10px;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.08)}
+    #info{font-size:13px;line-height:1.4}
+    button{cursor:pointer}
+    .hint{font-size:12px;color:#444}
+    footer{font-size:12px;color:#333;opacity:.75}
+  </style>
+</head>
+<body>
+  <div class="ui">
+    <h1>Mini Plants vs Zombies — HTML5</h1>
+    <div style="margin-left:6px;color:#1b6ea8">(click a plant, then click a cell)</div>
+  </div>
+
+  <div id="game-wrap">
+    <div id="left">
+      <div id="toolbar"></div>
+      <div id="canvas-wrap"><canvas id="game" width="900" height="500"></canvas></div>
+    </div>
+    <div id="right">
+      <div id="stats">
+        <div>Sun: <span id="sun-points">50</span></div>
+        <div>Lives: <span id="lives">5</span></div>
+        <div>Wave: <span id="wave">1</span></div>
+        <div class="hint">Tip: Sunflowers generate sun. Peashooters shoot peas. Plants cost sun to place.</div>
+      </div>
+      <hr />
+      <div id="info"></div>
+    </div>
+  </div>
+
+  <footer>Made for fun — single-file. Save as <code>plants-vs-zombies.html</code> and open in your browser.</footer>
+
+  <script>
+  // ---- CONFIG ----
+  const ROWS = 5;
+  const COLS = 9;
+  const CELL_W = 90; // canvas = COLS*CELL_W + margins
+  const CELL_H = 90;
+  const GRID_OFFSET_X = 40;
+  const GRID_OFFSET_Y = 40;
+
+  // initial state
+  const state = {
+    sun: 100,
+    lives: 5,
+    wave: 1,
+    selecting: null, // plant type
+    plants: [], // {r,c,type,hp,shootCooldown,produceCooldown}
+    zombies: [], // {x,y,row,hp,speed,eating}
+    peas: [], // projectiles {x,y,vx,vy,row,damage}
+    suns: [], // falling suns {x,y,vy,amount}
+    lastSpawn: 0,
+    spawnInterval: 7000,
+    time: 0,
+    gameOver: false
+  };
+
+  // Plant definitions
+  const PLANTS = {
+    sunflower: {cost:50, hp: 60, produceTime: 6000, icon: '☀️'},
+    peashooter: {cost:100, hp: 80, shootTime: 1200, icon: '🌱'},
+    wallnut: {cost:75, hp: 200, icon:'🪨'}
+  };
+
+  // Zombie types
+  const ZOMBIES = [
+    {hp: 80, speed: 0.08, color:'#6b4b3a'},
+    {hp: 140, speed: 0.05, color:'#4d3b2f'},
+    {hp: 300, speed: 0.03, color:'#3b2b20'}
+  ];
+
+  // Canvas setup
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+  canvas.width = GRID_OFFSET_X*2 + COLS*CELL_W;
+  canvas.height = GRID_OFFSET_Y*2 + ROWS*CELL_H;
+
+  // Build toolbar UI
+  const toolbar = document.getElementById('toolbar');
+  function makePlantButton(key){
+    const info = PLANTS[key];
+    const btn = document.createElement('div');
+    btn.className='plant-btn';
+    btn.innerHTML = `<div style="font-size:18px">${info.icon}</div><div>${key}</div><div style='font-size:12px'>${info.cost}</div>`;
+    btn.onclick = ()=>{ if(state.selecting===key){ state.selecting=null; btn.classList.remove('selected'); } else{ state.selecting=key; document.querySelectorAll('.plant-btn').forEach(b=>b.classList.remove('selected')); btn.classList.add('selected'); } updateInfo(); };
+    toolbar.appendChild(btn);
+    btn.dataset.key=key;
+    return btn;
+  }
+  const buttons = {}
+  Object.keys(PLANTS).forEach(k=>{ buttons[k]=makePlantButton(k); });
+
+  function updateButtons(){ for(const k in buttons){ const btn = buttons[k]; if(state.sun < PLANTS[k].cost) btn.classList.add('disabled'); else btn.classList.remove('disabled'); } }
+
+  // Helpers
+  function gridToXY(r,c){ const x = GRID_OFFSET_X + c*CELL_W + CELL_W/2; const y = GRID_OFFSET_Y + r*CELL_H + CELL_H/2; return {x,y}; }
+  function cellFromXY(x,y){ const c = Math.floor((x - GRID_OFFSET_X) / CELL_W); const r = Math.floor((y - GRID_OFFSET_Y) / CELL_H); if(r<0||r>=ROWS||c<0||c>=COLS) return null; return {r,c}; }
+
+  // Place plant
+  canvas.addEventListener('click', (e)=>{ if(state.gameOver) return; const rect = canvas.getBoundingClientRect(); const x = e.clientX - rect.left; const y = e.clientY - rect.top; const cell = cellFromXY(x,y); if(!cell) return; if(!state.selecting) return; const plantType = state.selecting; const exists = state.plants.find(p=>p.r===cell.r && p.c===cell.c); if(exists) { flashInfo('Cell occupied'); return; } const cost = PLANTS[plantType].cost; if(state.sun < cost){ flashInfo('Not enough sun'); return; } state.sun -= cost; const newPlant={r:cell.r,c:cell.c,type:plantType,hp:PLANTS[plantType].hp,shootCooldown:0,produceCooldown:0}; state.plants.push(newPlant); state.selecting=null; document.querySelectorAll('.plant-btn').forEach(b=>b.classList.remove('selected')); updateInfo(); });
+
+  // Generate suns randomly and from sunflowers
+  function spawnSun(x,y,amount=25){ state.suns.push({x,y,yv:1.2,amount}); }
+
+  // Simple UI text
+  const infoBox = document.getElementById('info');
+  function updateInfo(t=""){ document.getElementById('sun-points').textContent=state.sun; document.getElementById('lives').textContent=state.lives; document.getElementById('wave').textContent=state.wave; updateButtons(); infoBox.innerHTML = t; }
+  function flashInfo(t){ updateInfo(`<div style='color:#aa2200'>${t}</div>`); setTimeout(()=>updateInfo(),900); }
+
+  // Mouse to collect suns
+  canvas.addEventListener('mousedown', (e)=>{ const rect = canvas.getBoundingClientRect(); const x = e.clientX - rect.left; const y = e.clientY - rect.top; for(let i=state.suns.length-1;i>=0;i--){ const s=state.suns[i]; const dx=s.x-x; const dy=s.y-y; if(Math.hypot(dx,dy)<30){ state.sun+=s.amount; state.suns.splice(i,1); updateInfo(); break; } } });
+
+  // Spawn zombies
+  function spawnZombie(){ const type = ZOMBIES[Math.min(ZOMBIES.length-1, Math.floor(Math.random()* (1 + Math.floor(state.wave/3))))]; const row = Math.floor(Math.random()*ROWS); const x = canvas.width - GRID_OFFSET_X - 10; const y = GRID_OFFSET_Y + row*CELL_H + CELL_H/2; state.zombies.push({x,y,row,hp:type.hp,speed:type.speed,color:type.color,eating:false}); }
+
+  // Game loop
+  let last = performance.now();
+  function loop(now){ const dt = now - last; last = now; state.time += dt; if(state.gameOver){ draw(); drawGameOver(); return; } if(now - state.lastSpawn > state.spawnInterval){ spawnZombie(); state.lastSpawn = now; if(Math.random()<0.25) spawnZombie(); } for(const p of state.plants){ if(p.type==='peashooter'){ p.shootCooldown -= dt; if(p.shootCooldown <= 0){ const rowZ = state.zombies.filter(z=>z.row===p.r && z.x > GRID_OFFSET_X); if(rowZ.length){ const {x,y}=gridToXY(p.r,p.c); state.peas.push({x:x+20,y, vx:0.55, row:p.r, damage:60}); p.shootCooldown = PLANTS.peashooter.shootTime; } } } if(p.type==='sunflower'){ p.produceCooldown -= dt; if(p.produceCooldown <= 0){ const {x,y}=gridToXY(p.r,p.c); spawnSun(x,y,25); p.produceCooldown = PLANTS.sunflower.produceTime; } } } for(let i=state.peas.length-1;i>=0;i--){ const pr = state.peas[i]; pr.x += pr.vx * dt; for(let j=state.zombies.length-1;j>=0;j--){ const z = state.zombies[j]; if(z.row===pr.row && Math.abs(z.x - pr.x) < 22){ z.hp -= pr.damage; state.peas.splice(i,1); break; } } if(pr && pr.x > canvas.width - GRID_OFFSET_X - 10) state.peas.splice(i,1); } for(let i=state.zombies.length-1;i>=0;i--){ const z = state.zombies[i]; if(z.eating){ const plant = state.plants.find(p=>p.r===z.row && Math.abs(gridToXY(p.r,p.c).x - z.x) < 50); if(plant){ plant.hp -= 0.08 * dt; if(plant.hp <= 0){ const idx = state.plants.indexOf(plant); if(idx>=0) state.plants.splice(idx,1); z.eating=false; } } else z.eating=false; } else { const targetPlant = state.plants.find(p=>p.r===z.row && p.c >= 0 && gridToXY(p.r,p.c).x - z.x < 45 && gridToXY(p.r,p.c).x - z.x > -40); if(targetPlant){ z.eating=true; } else{ z.x -= z.speed * dt; } } if(z.x < GRID_OFFSET_X - 20){ state.zombies.splice(i,1); state.lives -= 1; updateInfo(); if(state.lives <= 0){ state.gameOver=true; } } else if(z.hp <= 0){ if(Math.random()<0.4){ const sx = z.x; const sy = z.y; spawnSun(sx,sy,25); } state.zombies.splice(i,1); } } for(let i=state.suns.length-1;i>=0;i--){ const s=state.suns[i]; s.y += s.yv*dt; s.yv += 0.001*dt; if(s.y > canvas.height - 30) s.yv *= -0.35; } draw(); requestAnimationFrame(loop); }
+
+  function drawGrid(){ ctx.fillStyle = '#d8f0ff'; ctx.fillRect(GRID_OFFSET_X-6, GRID_OFFSET_Y-6, COLS*CELL_W+12, ROWS*CELL_H+12); for(let r=0;r<ROWS;r++){ for(let c=0;c<COLS;c++){ const x = GRID_OFFSET_X + c*CELL_W; const y = GRID_OFFSET_Y + r*CELL_H; ctx.fillStyle = (c%2==0? '#e9fbff':'#deefff'); ctx.fillRect(x+4,y+4,CELL_W-8,CELL_H-8); ctx.strokeStyle = '#bfe6ff'; ctx.strokeRect(x+4,y+4,CELL_W-8,CELL_H-8); } } }
+
+  function drawPlants(){ for(const p of state.plants){ const pos = gridToXY(p.r,p.c); if(p.type==='sunflower'){ ctx.beginPath(); ctx.fillStyle = '#ffd24d'; ctx.arc(pos.x,pos.y,26,0,Math.PI*2); ctx.fill(); ctx.fillStyle='#ffb347'; ctx.font='14px Arial'; ctx.textAlign='center'; ctx.fillText('☀', pos.x, pos.y+6); } else if(p.type==='peashooter'){ ctx.fillStyle='#7ccf7c'; ctx.fillRect(pos.x-24,pos.y-18,48,36); ctx.fillStyle='#3b8b3b'; ctx.beginPath(); ctx.ellipse(pos.x+26,pos.y-6,12,10,0,0,Math.PI*2); ctx.fill(); } else if(p.type==='wallnut'){ ctx.fillStyle='#d5b37a'; ctx.beginPath(); ctx.arc(pos.x,pos.y,28,0,Math.PI*2); ctx.fill(); } ctx.fillStyle='rgba(0,0,0,0.2)'; ctx.fillRect(pos.x-30,pos.y+34,60,6); ctx.fillStyle='#62c76b'; ctx.fillRect(pos.x-30,pos.y+34,60*(p.hp/PLANTS[p.type].hp),6); } }
+
+  function drawZombies(){ for(const z of state.zombies){ ctx.fillStyle = z.color; ctx.fillRect(z.x-26, z.y-34, 48, 64); ctx.fillStyle='rgba(255,255,255,0.12)'; ctx.fillRect(z.x-22,z.y-30,12,12); ctx.fillStyle='rgba(0,0,0,0.2)'; ctx.fillRect(z.x-30,z.y+36,60,6); ctx.fillStyle='#e86b6b'; ctx.fillRect(z.x-30,z.y+36,60*(z.hp/ (z.hp + 0) ),6); } }
+
+  function drawPeas(){ for(const p of state.peas){ ctx.beginPath(); ctx.fillStyle='#4fc24f'; ctx.arc(p.x,p.y,8,0,Math.PI*2); ctx.fill(); } }
+  function drawSuns(){ for(const s of state.suns){ ctx.beginPath(); ctx.fillStyle='#ffd24d'; ctx.arc(s.x,s.y,18,0,Math.PI*2); ctx.fill(); ctx.fillStyle='#8b5c00'; ctx.font='12px Arial'; ctx.textAlign='center'; ctx.fillText(s.amount, s.x, s.y+4); } }
+
+  function draw(){ ctx.clearRect(0,0,canvas.width,canvas.height); drawGrid(); drawPlants(); drawPeas(); drawZombies(); drawSuns(); ctx.fillStyle='rgba(0,0,0,0.45)'; ctx.font='14px Arial'; ctx.textAlign='left'; ctx.fillText('Sun: '+state.sun, 8, 18); }
+
+  function drawGameOver(){ ctx.fillStyle='rgba(0,0,0,0.6)'; ctx.fillRect(0,0,canvas.width,canvas.height); ctx.fillStyle='white'; ctx.font='48px Arial'; ctx.textAlign='center'; ctx.fillText('GAME OVER', canvas.width/2, canvas.height/2 - 10); ctx.font='18px Arial'; ctx.fillText('Refresh to play again', canvas.width/2, canvas.height/2 + 28); }
+
+  function restart(){ location.reload(); }
+
+  function checkWin(){ if(state.wave >= 10 && state.zombies.length===0){ state.gameOver = true; ctx.fillStyle='rgba(0,0,0,0.7)'; ctx.fillRect(0,0,canvas.width,canvas.height); ctx.fillStyle='white'; ctx.font='42px Arial'; ctx.textAlign='center'; ctx.fillText('YOU WIN!', canvas.width/2, canvas.height/2 - 10); ctx.font='18px Arial'; ctx.fillText('Refresh page to play again', canvas.width/2, canvas.height/2 + 26); } }
+
+  updateInfo();
+  requestAnimationFrame(loop);
+
+  setInterval(()=>{ if(!state.gameOver){ state.wave++; state.spawnInterval = Math.max(1200, state.spawnInterval - 120); updateInfo(); checkWin(); } }, 20000);
+
+  </script>
+</body>
+</html>
+  </template>
+
+  <template id="clash">
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Mini Clash Royale — Play vs Bots</title>
+  <style>
+    :root{--bg:#0f1724;--panel:#0b1220;--accent:#60a5fa;--hp:#ef4444}
+    html,body{height:100%;margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Arial;color:#e6eef6;background:linear-gradient(180deg,#071026 0%, #081229 100%);display:flex;align-items:center;justify-content:center}
+    .wrap{width:960px;max-width:96vw;padding:16px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.03));box-shadow:0 8px 30px rgba(2,6,23,0.6)}
+    canvas{display:block;background:linear-gradient(180deg,#09314a 0%, #063244 100%);border-radius:8px;width:100%;height:520px}
+    .ui{display:flex;gap:12px;align-items:center;margin-top:12px}
+    .cards{display:flex;gap:8px}
+    .card{padding:8px 12px;border-radius:8px;background:var(--panel);min-width:120px;text-align:center;cursor:pointer;user-select:none;border:2px solid transparent}
+    .card.selected{box-shadow:0 6px 16px rgba(0,0,0,0.6);border-color:var(--accent)}
+    .card .name{font-weight:600}
+    .elixir{padding:8px 12px;border-radius:8px;background:linear-gradient(90deg,#062a3b,#053046);min-width:120px;text-align:center}
+    .meter{height:8px;background:#08232d;border-radius:999px;margin-top:6px;overflow:hidden}
+    .meter > i{display:block;height:100%;background:linear-gradient(90deg,#6bb7ff,#2b8bf3);width:0%}
+    .controls{margin-left:auto;display:flex;gap:8px}
+    button{background:#0b1220;border:1px solid rgba(255,255,255,0.04);color:#cfe7ff;padding:8px 12px;border-radius:8px;cursor:pointer}
+    .meta{margin-top:8px;color:#b6d2ff;display:flex;gap:12px;align-items:center}
+    .toast{position:fixed;left:50%;transform:translateX(-50%);top:8px;background:#0b1220;padding:8px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.04)}
+    .hint{font-size:13px;color:#bcd9ff}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <canvas id="game" width="900" height="520"></canvas>
+    <div class="ui">
+      <div class="cards" id="cards"></div>
+      <div class="elixir">
+        <div style="font-weight:700">Elixir <span id="elixirVal">0</span>/10</div>
+        <div class="meter"><i id="elixirBar"></i></div>
+      </div>
+      <div class="controls">
+        <button id="restart">Restart</button>
+        <button id="pause">Pause</button>
+      </div>
+    </div>
+    <div class="meta">
+      <div class="hint">Click a card then click your half of the arena to deploy. Defeat the enemy tower!</div>
+      <div style="margin-left:auto;" id="status"></div>
+    </div>
+  </div>
+
+  <script>
+  (()=>{
+    const canvas = document.getElementById('game');
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+
+    const cardsDiv = document.getElementById('cards');
+    const elixirBar = document.getElementById('elixirBar');
+    const elixirVal = document.getElementById('elixirVal');
+    const restartBtn = document.getElementById('restart');
+    const pauseBtn = document.getElementById('pause');
+    const statusDiv = document.getElementById('status');
+
+    const MAX_ELIXIR = 10;
+    const ELIXIR_TICK_MS = 800;
+
+    function buildTower(x, team){ return {x, y: H/2, w: 40, h: 120, hp: 1200, maxHp:1200, team, fireCooldown:0, fireRate:1000, dmg:30, range:220}; }
+
+    const CARD_DEFS = [
+      {id:'knight',name:'Knight',cost:3,hp:180,atk:25,range:22,speed:0.9,radius:12,desc:'Melee fighter'},
+      {id:'archer',name:'Archer',cost:2,hp:100,atk:18,range:120,speed:1.1,radius:10,desc:'Ranged troop'},
+      {id:'giant',name:'Giant',cost:5,hp:450,atk:35,range:26,speed:0.55,radius:18,desc:'Tanky, targets buildings'}
+    ];
+
+    let selectedCard = CARD_DEFS[0];
+    let elixir = 5;
+    let lastElixirTick = performance.now();
+    let units = [];
+    let towers = {left: buildTower(70,'player'), right: buildTower(W-70,'bot')};
+    let lastTime = performance.now();
+    let paused = false;
+    let gameOver = false;
+    let botNextSpawn = performance.now() + 1500;
+    let idCounter = 0;
+
+    function renderCards(){ cardsDiv.innerHTML = ''; CARD_DEFS.forEach(card=>{ const el = document.createElement('div'); el.className = 'card' + (selectedCard.id===card.id? ' selected':''); el.innerHTML = `<div class="name">${card.name} <small style="opacity:0.7">(${card.cost})</small></div><div style="font-size:12px;opacity:0.85">${card.desc}</div>`; el.onclick = ()=>{ selectedCard = card; renderCards(); }; cardsDiv.appendChild(el); }); }
+    renderCards();
+
+    function spawnTroop(card, team, x, y){ const t = { id: ++idCounter, team, x, y, cardId: card.id, hp: card.hp, maxHp:card.hp, atk: card.atk, range: card.range, speed: card.speed, radius: card.radius, attackCooldown:0, attackSpeed: 800, target: null, targetPref: (card.id==='giant')? 'building':'any' }; units.push(t); return t; }
+
+    function findTargetFor(unit){
+      const enemies = units.filter(u=>u.team!==unit.team);
+      if(unit.targetPref==='building'){
+        const enemyTower = (unit.team==='player')? towers.right : towers.left;
+        const distToTower = Math.hypot(enemyTower.x - unit.x, enemyTower.y - unit.y);
+        if(distToTower <= unit.range + enemyTower.w/2 + 20) return enemyTower;
+      }
+      let nearest = null; let minD = Infinity;
+      for(const e of enemies){
+        const d = Math.hypot(e.x - unit.x, e.y - unit.y);
+        if(d <= unit.range + e.radius + unit.radius){
+          if(d < minD){ minD = d; nearest = e; }
+        }
+      }
+      if(nearest) return nearest;
+      const enemyTower = (unit.team==='player')? towers.right : towers.left;
+      const dT = Math.hypot(enemyTower.x - unit.x, enemyTower.y - unit.y);
+      if(dT <= unit.range + enemyTower.w/2 + 20) return enemyTower;
+      return null;
+    }
+
+    function updateUnits(dt){
+      for(const u of units){
+        if(u.hp<=0) continue;
+        if(!u.target || (u.target.hp !== undefined && u.target.hp<=0)){ u.target = findTargetFor(u); }
+        if(u.target){
+          const tx = u.target.x;
+          const ty = u.target.y || (H/2);
+          const dx = tx - u.x;
+          const dy = ty - u.y;
+          const dist = Math.hypot(dx,dy);
+          if(dist <= (u.range + (u.target.radius||0) + (u.target.w? u.target.w/2:0))){
+            u.attackCooldown -= dt;
+            if(u.attackCooldown <= 0){
+              u.attackCooldown = u.attackSpeed;
+              if(u.target.hp !== undefined){
+                u.target.hp -= u.atk;
+              }
+            }
+          } else {
+            const nx = dx/dist || 0;
+            const ny = dy/dist || 0;
+            u.x += nx * u.speed * dt * 0.06;
+            u.y += ny * u.speed * dt * 0.06;
+          }
+        } else {
+          const goalX = (u.team==='player')? towers.right.x - 60 : towers.left.x + 60;
+          const dx = goalX - u.x;
+          const step = Math.sign(dx) * u.speed * dt * 0.06;
+          u.x += step;
+        }
+      }
+      units = units.filter(u=>u.hp>0);
+    }
+
+    function draw(){
+      ctx.clearRect(0,0,W,H);
+      ctx.fillStyle = '#083a50'; ctx.fillRect(0,H*0.28,W,H*0.44);
+      function drawTower(t){ ctx.save(); ctx.translate(t.x,t.y); ctx.fillStyle = (t.team==='player')? '#2dd4bf':'#f97316'; ctx.fillRect(-t.w/2,-t.h/2,t.w,t.h); ctx.fillStyle = '#222'; ctx.fillRect(-t.w/2,-t.h/2 - 12, t.w,6); ctx.fillStyle = '#ef4444'; ctx.fillRect(-t.w/2,-t.h/2 - 12, t.w * (t.hp / t.maxHp),6); ctx.restore(); }
+      drawTower(towers.left); drawTower(towers.right);
+      for(const u of units){ ctx.beginPath(); ctx.arc(u.x,u.y,u.radius,0,Math.PI*2); ctx.fillStyle = (u.team==='player')? '#60a5fa' : '#fda4af'; ctx.fill(); ctx.fillStyle = '#222'; ctx.fillRect(u.x - u.radius, u.y - u.radius - 8, u.radius*2,4); ctx.fillStyle = '#34d399'; ctx.fillRect(u.x - u.radius, u.y - u.radius - 8, (u.hp/u.maxHp)*u.radius*2,4); ctx.fillStyle = 'rgba(255,255,255,0.65)'; ctx.font = '10px Arial'; ctx.textAlign='center'; ctx.fillText(u.cardId, u.x, u.y+u.radius+14); }
+      ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(6,6,160,44); ctx.fillStyle = '#dbeafe'; ctx.font='14px Inter, Arial'; ctx.textAlign='left'; ctx.fillText('Elixir: '+elixir+'/'+MAX_ELIXIR,12,26);
+    }
+
+    function loop(now){
+      if(paused || gameOver){ lastTime = now; requestAnimationFrame(loop); return; }
+      const dt = now - lastTime; lastTime = now;
+      if(now - lastElixirTick >= ELIXIR_TICK_MS){
+        const ticks = Math.floor((now - lastElixirTick) / ELIXIR_TICK_MS);
+        elixir = Math.min(MAX_ELIXIR, elixir + ticks);
+        lastElixirTick += ticks * ELIXIR_TICK_MS;
+        updateElixirUI();
+      }
+      if(now >= botNextSpawn){
+        botNextSpawn = now + (1500 + Math.random()*2200);
+        if(!gameOver){
+          const card = CARD_DEFS[Math.floor(Math.random()*CARD_DEFS.length)];
+          const spawnX = W - 120; const spawnY = H/2 + (Math.random()*120 - 60);
+          spawnTroop(card,'bot', spawnX, spawnY);
+        }
+      }
+      updateUnits(dt);
+      draw();
+      checkGameOver();
+      requestAnimationFrame(loop);
+    }
+
+    function checkGameOver(){ if(towers.left.hp <= 0 || towers.right.hp <= 0){ gameOver = true; const winner = (towers.left.hp <= 0)? 'Bot' : 'You'; statusDiv.innerText = winner + ' won!'; showToast(winner + ' destroyed the tower — ' + (winner==='You'?'Victory!':'Defeat')); } }
+
+    canvas.addEventListener('click', (e)=>{ if(paused || gameOver) return; const rect = canvas.getBoundingClientRect(); const x = (e.clientX - rect.left) * (canvas.width / rect.width); const y = (e.clientY - rect.top) * (canvas.height / rect.height); if(x > W/2) { showToast('Place troops on your half of the arena only.'); return; } if(elixir < selectedCard.cost){ showToast('Not enough elixir'); return; } const spawnX = 160 + Math.random()*60; const spawnY = y; spawnTroop(selectedCard,'player', spawnX, spawnY); elixir -= selectedCard.cost; updateElixirUI(); });
+
+    function updateElixirUI(){ elixirVal.innerText = elixir; const pct = (elixir / MAX_ELIXIR) * 100; elixirBar.style.width = pct + '%'; }
+    restartBtn.onclick = ()=>{ resetGame(); };
+    pauseBtn.onclick = ()=>{ paused = !paused; pauseBtn.innerText = paused? 'Resume':'Pause'; };
+
+    function resetGame(){ units = []; towers = {left: buildTower(70,'player'), right: buildTower(W-70,'bot')}; elixir=5; lastElixirTick = performance.now(); gameOver=false; statusDiv.innerText=''; botNextSpawn = performance.now()+1200; lastTime = performance.now(); renderCards(); updateElixirUI(); }
+
+    let toastTimer = null;
+    function showToast(msg, timeout=1800){ let t = document.querySelector('.toast'); if(!t){ t = document.createElement('div'); t.className='toast'; document.body.appendChild(t); } t.innerText = msg; if(toastTimer) clearTimeout(toastTimer); toastTimer = setTimeout(()=>{ t.remove(); toastTimer = null; }, timeout); }
+
+    updateElixirUI(); lastTime = performance.now(); requestAnimationFrame(loop);
+    window.addEventListener('keydown',(e)=>{ if(e.key==='1'){ selectedCard = CARD_DEFS[0]; renderCards(); } if(e.key==='2'){ selectedCard = CARD_DEFS[1]; renderCards(); } if(e.key==='3'){ selectedCard = CARD_DEFS[2]; renderCards(); } if(e.key==='r'){ resetGame(); } if(e.key==='p'){ paused = !paused; pauseBtn.innerText = paused? 'Resume':'Pause'; } });
+  })();
+  </script>
+</body>
+</html>
+  </template>
+
+  <template id="blox">
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Mini Blox-Like (HTML)</title>
+  <style>
+    :root{--bg:#0b1221;--card:#0f1724;--accent:#38bdf8;--muted:#94a3b8}
+    *{box-sizing:border-box;font-family:Inter,system-ui,Arial,Helvetica,sans-serif}
+    body{margin:0;background:linear-gradient(180deg,#071029 0%, #08121b 100%);color:#e6eef8;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:20px}
+    .app{width:980px;max-width:98%;display:grid;grid-template-columns:320px 1fr;gap:18px}
+    .card{background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);border:1px solid rgba(255,255,255,0.04);padding:18px;border-radius:12px;box-shadow:0 6px 18px rgba(2,6,23,0.6)}
+    h1{font-size:20px;margin:0 0 10px}
+    .stats{display:flex;flex-direction:column;gap:8px}
+    .stat{display:flex;justify-content:space-between;padding:6px 8px;background:rgba(255,255,255,0.01);border-radius:8px}
+    .xpbar{height:12px;background:rgba(255,255,255,0.03);border-radius:8px;overflow:hidden}
+    .xpfill{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),#7c3aed);transition:width .4s}
+    button{background:var(--accent);border:0;padding:8px 10px;border-radius:8px;color:#002233;cursor:pointer;font-weight:600}
+    button.secondary{background:transparent;color:var(--accent);border:1px solid rgba(56,189,248,0.12)}
+    .shop .item{display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:8px;background:rgba(255,255,255,0.01);margin-bottom:8px}
+    .center{display:flex;align-items:center;gap:8px}
+    .big{font-size:18px;font-weight:700}
+    .muted{color:var(--muted);font-size:13px}
+    .game-area{display:flex;flex-direction:column;gap:12px}
+    .enemy{display:flex;align-items:center;gap:12px;padding:12px;border-radius:8px;background:linear-gradient(90deg,rgba(255,0,0,0.04),transparent)}
+    .enemy .hp{font-weight:700}
+    .controls{display:flex;gap:8px;flex-wrap:wrap}
+    footer{margin-top:10px;color:var(--muted);font-size:12px}
+    .row{display:flex;gap:8px;align-items:center}
+    .small{font-size:13px}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="card">
+      <h1>Player</h1>
+      <div class="stats">
+        <div class="stat"><div>Level</div><div id="lvl" class="big">1</div></div>
+        <div class="stat"><div>XP</div><div style="width:100%"><div class="xpbar"><div id="xpfill" class="xpfill"></div></div></div></div>
+        <div class="stat"><div>Money</div><div id="money" class="big">$0</div></div>
+        <div class="stat"><div>Damage</div><div id="damage" class="big">1</div></div>
+        <div class="stat"><div>Fruit Power</div><div id="fruit" class="big">x1</div></div>
+      </div>
+      <hr style="margin:12px 0;border:none;border-top:1px solid rgba(255,255,255,0.03)" />
+      <div class="row">
+        <button id="saveBtn">Save</button>
+        <button id="loadBtn" class="secondary">Load</button>
+        <button id="resetBtn" class="secondary">Reset</button>
+      </div>
+      <footer>Save uses localStorage. To keep progress, don't clear site data.</footer>
+    </div>
+
+    <div class="card game-area">
+      <div>
+        <h1>Battle</h1>
+        <div class="enemy">
+          <div style="flex:1">
+            <div class="muted">Enemy: <span id="enemyName">Rookie</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">
+              <div class="muted small">HP</div>
+              <div id="enemyHp" class="hp">10</div>
+            </div>
+            <div style="height:10px;background:rgba(255,255,255,0.03);border-radius:6px;margin-top:6px;overflow:hidden"><div id="enemyFill" style="height:100%;width:100%;background:linear-gradient(90deg,#ff7b7b,#ff3b3b)"></div></div>
+          </div>
+          <div style="width:160px;text-align:center">
+            <div class="muted">Drops</div>
+            <div id="dropInfo" class="big">$5 • 15 XP</div>
+          </div>
+        </div>
+        <div class="controls" style="margin-top:10px">
+          <button id="attackBtn">Attack</button>
+          <button id="specialBtn" class="secondary">Use Fruit</button>
+          <button id="autoBtn" class="secondary">Toggle Auto-Attack</button>
+        </div>
+      </div>
+
+      <div>
+        <h1>Shop</h1>
+        <div class="shop" id="shop"></div>
+      </div>
+
+      <div>
+        <h1>Progress & Quick Actions</h1>
+        <div class="row">
+          <div class="muted">Save file name:</div>
+          <div class="small">bf_save (localStorage)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SAVE_KEY = 'bf_save';
+    const defaultPlayer = { level: 1, xp: 0, money: 50, damage: 1, fruitPower: 1, upgrades: { sword: 0, fruit: 0, auto: 0 } };
+    let player = {};
+    let enemy = {};
+    let autoInterval = null;
+    let autoActive = false;
+    function xpNeeded(level){ return Math.floor(50 * Math.pow(1.5, level-1)); }
+    function spawnEnemy(){ const el = player.level; const baseHp = Math.floor(8 + el * 6 + Math.random()*8); const money = Math.floor(4 + el*3 + Math.random()*6); const xp = Math.floor(8 + el*5 + Math.random()*10); enemy = {name: `Rogue Lvl ${Math.max(1,player.level + (Math.floor(Math.random()*2)-1))}`, maxHp: baseHp, hp: baseHp, dropMoney: money, dropXp: xp}; refreshEnemyUI(); }
+    function refreshEnemyUI(){ document.getElementById('enemyName').innerText = enemy.name; document.getElementById('enemyHp').innerText = enemy.hp + ' / ' + enemy.maxHp; const pct = Math.max(0, Math.min(100, Math.round((enemy.hp/enemy.maxHp)*100))); document.getElementById('enemyFill').style.width = pct + '%'; document.getElementById('dropInfo').innerText = `$${enemy.dropMoney} • ${enemy.dropXp} XP`; }
+    function applyDamage(amount){ enemy.hp -= amount; if(enemy.hp <= 0){ onEnemyDefeated(); } else refreshEnemyUI(); }
+    function onEnemyDefeated(){ player.money += enemy.dropMoney; gainXp(enemy.dropXp); spawnEnemy(); save(); updateUI(); }
+    function gainXp(amount){ player.xp += amount; while(player.xp >= xpNeeded(player.level)){ player.xp -= xpNeeded(player.level); player.level += 1; player.money += Math.floor(player.level * 10); player.damage += 1; } updateUI(); }
+
+    function updateUI(){ document.getElementById('lvl').innerText = player.level; const needed = xpNeeded(player.level); const pct = Math.round((player.xp/needed)*100); document.getElementById('xpfill').style.width = pct + '%'; document.getElementById('money').innerText = '$' + player.money; document.getElementById('damage').innerText = Math.floor(player.damage) + ' dmg'; document.getElementById('fruit').innerText = 'x' + player.fruitPower.toFixed(2); refreshShop(); }
+    document.getElementById('attackBtn').addEventListener('click', ()=>{ const dmg = Math.floor(player.damage * player.fruitPower); applyDamage(dmg + Math.floor(Math.random()*3)); });
+    document.getElementById('specialBtn').addEventListener('click', ()=>{ const burst = Math.floor(player.damage * player.fruitPower * 3 + Math.random()*10); applyDamage(burst); player.money = Math.max(0, player.money - 2); save(); updateUI(); });
+    document.getElementById('autoBtn').addEventListener('click', ()=>{ toggleAuto(); });
+
+    const SHOP_ITEMS = [
+      {id:'sword', name:'Sword Upgrade', desc:'Increase base damage.', baseCost:40, apply:()=>{ player.upgrades.sword++; player.damage += 2; }},
+      {id:'fruit', name:'Fruit Upgrade', desc:'Increase fruit multiplier.', baseCost:120, apply:()=>{ player.upgrades.fruit++; player.fruitPower += 0.5; }},
+      {id:'auto', name:'Auto-Attack', desc:'Gain passive attacks/sec (toggle).', baseCost:300, apply:()=>{ player.upgrades.auto++; setupAutoEffect(); }},
+    ];
+    function shopCost(item){ const cnt = player.upgrades[item.id] || 0; return Math.floor(item.baseCost * Math.pow(1.6, cnt)); }
+    function refreshShop(){ const el = document.getElementById('shop'); el.innerHTML = ''; SHOP_ITEMS.forEach(item=>{ const cost = shopCost(item); const div = document.createElement('div'); div.className = 'item'; div.innerHTML = `<div><div style=\"font-weight:700\">${item.name}</div><div class=\"muted small\">${item.desc}</div></div><div style=\"text-align:right\"><div class=\"muted small\">Owned: ${player.upgrades[item.id] || 0}</div><div style=\"margin-top:6px\"><button data-id=\"${item.id}\">Buy ($${cost})</button></div></div>`; el.appendChild(div); }); document.querySelectorAll('#shop button').forEach(b=>{ b.onclick = ()=>{ buyItem(b.dataset.id); } }); }
+    function buyItem(id){ const item = SHOP_ITEMS.find(i=>i.id===id); const cost = shopCost(item); if(player.money < cost){ alert('Not enough money!'); return; } player.money -= cost; item.apply(); save(); updateUI(); }
+
+    function setupAutoEffect(){ if(autoInterval) clearInterval(autoInterval); if(player.upgrades.auto > 0){ autoInterval = setInterval(()=>{ const hits = player.upgrades.auto; for(let i=0;i<hits;i++){ const dmg = Math.max(1, Math.floor(player.damage * player.fruitPower * 0.6)); applyDamage(dmg); } }, 2000); } }
+    function toggleAuto(){ autoActive = !autoActive; if(autoActive){ if(player.upgrades.auto === 0){ alert('You need to buy Auto-Attack in the shop first.'); autoActive = false; return; } autoInterval = setInterval(()=>{ const dmg = Math.max(1, Math.floor(player.damage * player.fruitPower * 0.8)); applyDamage(dmg); }, 800); } else { if(autoInterval) clearInterval(autoInterval); autoInterval = null; } }
+
+    function save(){ const toSave = {player}; localStorage.setItem(SAVE_KEY, JSON.stringify(toSave)); document.getElementById('saveBtn').innerText = 'Saved'; setTimeout(()=>document.getElementById('saveBtn').innerText = 'Save', 900); }
+    function load(){ const raw = localStorage.getItem(SAVE_KEY); if(!raw) return false; try{ const parsed = JSON.parse(raw); if(parsed && parsed.player) player = parsed.player; return true; }catch(e){ console.error('Failed to load save', e); return false; } }
+    document.getElementById('saveBtn').addEventListener('click', ()=>{ save(); });
+    document.getElementById('loadBtn').addEventListener('click', ()=>{ if(load()){ setupAutoEffect(); spawnEnemy(); updateUI(); alert('Loaded save.'); } else alert('No save found.'); });
+    document.getElementById('resetBtn').addEventListener('click', ()=>{ if(confirm('Reset all progress?')){ localStorage.removeItem(SAVE_KEY); player = JSON.parse(JSON.stringify(defaultPlayer)); spawnEnemy(); setupAutoEffect(); updateUI(); alert('Reset.'); } });
+
+    function init(){ if(!load()) player = JSON.parse(JSON.stringify(defaultPlayer)); setupAutoEffect(); spawnEnemy(); refreshShop(); updateUI(); setInterval(save, 20000); }
+    init();
+    window.__GAME = {player, spawnEnemy, save, load, reset: ()=>{localStorage.removeItem(SAVE_KEY)}}; 
+  </script>
+</body>
+</html>
+  </template>
+
+  <template id="bsod">
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Chromebook Updating — 31%</title>
+  <style>
+    :root{--blue1:#0a3aa0;--blue2:#012b6b;--white: #ffffff}
+    html,body{height:100%;margin:0}
+    body{
+      background:linear-gradient(180deg,var(--blue1) 0%,var(--blue2) 100%);
+      color:var(--white);font-family:"Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing:antialiased;display:flex;align-items:center;justify-content:center;
+    }
+    .screen{width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:40px;box-sizing:border-box}
+    .panel{max-width:920px;text-align:center}
+    .sad{font-size:84px;line-height:1;margin:0 0 20px 0;font-weight:600}
+    h1{font-size:24px;margin:0 0 8px 0;font-weight:700}
+    p.lead{margin:4px 0 28px 0;opacity:.95}
+    .progress-wrap{width:60%;min-width:280px;max-width:720px;margin:0 auto}
+    .progress-bar{height:12px;border-radius:6px;background:rgba(255,255,255,0.12);overflow:hidden;position:relative}
+    .progress-fill{height:100%;width:0%;background:linear-gradient(90deg, rgba(255,255,255,0.95), rgba(255,255,255,0.85));box-shadow:inset 0 -1px 0 rgba(0,0,0,0.2);transition:width 0.6s ease-out}
+    .percent{margin-top:10px;font-family:monospace;font-size:16px;letter-spacing:0.5px}
+    .small{margin-top:26px;font-size:14px;opacity:.9}
+    .muted{opacity:.85}
+    .overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#000000;opacity:0;pointer-events:none;transition:opacity 300ms ease}
+    .overlay.show{opacity:1;pointer-events:auto}
+    .restart-box{color:#fff;text-align:center}
+    .logo{width:72px;height:72px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:20px;background:transparent;border:6px solid rgba(255,255,255,0.12)}
+    .spin{display:inline-block;margin-top:18px}
+    .spin .dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:0.9;display:inline-block;margin:0 4px;transform-origin:center}
+    .bsod{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#052961;color:#fff;font-family:monospace;padding:30px;box-sizing:border-box;flex-direction:column;gap:18px;opacity:0;pointer-events:none}
+    .bsod.show{opacity:1;pointer-events:auto}
+    .bsod h2{font-size:20px;margin:0}
+    .bsod p{margin:0;opacity:0.95}
+    @media (max-width:520px){.sad{font-size:56px}h1{font-size:18px}.progress-wrap{width:86%}}
+  </style>
+</head>
+<body>
+  <div class="screen" role="main" aria-labelledby="title">
+    <div class="panel">
+      <div class="sad">:(</div>
+      <h1 id="title">Your Chromebook is updating</h1>
+      <p class="lead muted">We're updating system files. This might take a few minutes. Your Chromebook will restart when it's done.</p>
+
+      <div class="progress-wrap" aria-hidden="false">
+        <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="progress-fill" id="fill" style="width:0%"></div>
+        </div>
+        <div class="percent" id="percent">0% complete</div>
+      </div>
+
+      <p class="small muted">For information, visit the Help Center or contact support. Error code: <span style="font-family:monospace">UPDATE_31</span></p>
+    </div>
+  </div>
+
+  <div class="overlay" id="restartOverlay" aria-hidden="true">
+    <div class="restart-box" role="status" aria-live="polite">
+      <div class="logo" id="logo">Ch</div>
+      <div class="spin" aria-hidden="true">
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+      </div>
+      <div style="margin-top:14px">Restarting…</div>
+    </div>
+  </div>
+
+  <div class="bsod" id="bsod" role="alertdialog" aria-hidden="true">
+    <h2>:(</h2>
+    <p>Your Chromebook ran into a problem and needs to restart. We're collecting some error info, and then we'll restart for you.</p>
+
+    <div style="width:70%;min-width:260px;max-width:720px;margin-top:14px">
+      <div class="progress-bar" style="height:12px;border-radius:6px;background:rgba(255,255,255,0.08);overflow:hidden">
+        <div class="progress-fill" id="fill2" style="width:0%"></div>
+      </div>
+      <div class="percent" id="percent2">0% complete</div>
+    </div>
+
+    <p style="margin-top:12px">If you'd like to know more, search for "Chromebook update issues" on another device.</p>
+  </div>
+
+  <script>
+    (function(){
+      var firstTarget = 31;
+      var secondTarget = 31;
+      var fill = document.getElementById('fill');
+      var percent = document.getElementById('percent');
+      var fill2 = document.getElementById('fill2');
+      var percent2 = document.getElementById('percent2');
+      var overlay = document.getElementById('restartOverlay');
+      var bsod = document.getElementById('bsod');
+
+      function animateTo(target, fillEl, percentEl, opts){
+        opts = opts || {};
+        var current = 0;
+        var step = opts.step || 1;
+        var interval = opts.interval || 40;
+        return new Promise(function(resolve){
+          function tick(){
+            if(current < target){
+              current += step;
+              if(current > target) current = target;
+              fillEl.style.width = current + '%';
+              percentEl.textContent = current + '% complete';
+              setTimeout(tick, interval + Math.random()*40);
+            } else {
+              resolve();
+            }
+          }
+          setTimeout(tick, opts.startDelay || 120);
+        });
+      }
+
+      function showRestartOverlay(){
+        return new Promise(function(resolve){
+          overlay.classList.add('show');
+          overlay.setAttribute('aria-hidden','false');
+          var dots = overlay.querySelectorAll('.dot');
+          var i = 0;
+          var interval = setInterval(function(){
+            dots.forEach(function(d, idx){ d.style.opacity = (idx === i%dots.length) ? '1' : '0.35'; });
+            i++;
+          }, 220);
+          setTimeout(function(){ clearInterval(interval); overlay.classList.remove('show'); overlay.setAttribute('aria-hidden','true'); resolve(); }, 1600 + Math.random()*700);
+        });
+      }
+
+      function showBSOD(){ bsod.classList.add('show'); bsod.setAttribute('aria-hidden','false'); }
+      function pulseAt(target, fillEl, percentEl){ fillEl.style.width = target + '%'; percentEl.textContent = target + '% complete'; try{ fillEl.animate([{ transform: 'scaleX(1)', opacity: 0.98 },{ transform: 'scaleX(1.01)', opacity: 1 },{ transform: 'scaleX(1)', opacity: 0.98 }],{duration:1600,iterations:Infinity}); }catch(e){} }
+
+      (async function(){
+        await animateTo(firstTarget, fill, percent, {step:1, interval:40, startDelay:400});
+        await new Promise(r=>setTimeout(r, 800 + Math.random()*900));
+        await showRestartOverlay();
+        showBSOD();
+        await new Promise(r=>setTimeout(r, 260));
+        await animateTo(secondTarget, fill2, percent2, {step:1, interval:45, startDelay:80});
+        pulseAt(secondTarget, fill2, percent2);
+      })();
+
+      var obs = new MutationObserver(function(){ var t = percent.textContent || 'Updating'; document.title = t + ' — Chromebook updating'; });
+      obs.observe(percent,{childList:true,characterData:true,subtree:true});
+    })();
+  </script>
+</body>
+</html>
+  </template>
+
+  <!-- Writing AI template (same as before) -->
+  <template id="writing">
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Writing AI — Mini</title>
+<style>
+  body{margin:0;background:linear-gradient(180deg,#061026,#02101a);color:#e6eef8;font-family:Inter,system-ui,Segoe UI,Arial;padding:14px}
+  h1{margin:0 0 12px 0;font-size:18px}
+  .card{background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.03)}
+  textarea{width:100%;min-height:120px;border-radius:8px;padding:10px;border:1px solid rgba(255,255,255,0.04);background:rgba(255,255,255,0.02);color:white}
+  .row{display:flex;gap:8px;margin-top:8px;align-items:center}
+  select,input{padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:rgba(0,0,0,0.12);color:white}
+  button{padding:8px 12px;border-radius:8px;border:0;background:#60a5fa;color:#002;font-weight:700;cursor:pointer}
+  .result{margin-top:12px;background:rgba(255,255,255,0.02);padding:12px;border-radius:8px;min-height:120px;white-space:pre-wrap}
+  .meta{font-size:13px;color:#94a3b8;margin-top:8px}
+</style>
+</head>
+<body>
+  <h1>Writing AI</h1>
+  <div class="card">
+    <div><strong>Prompt</strong></div>
+    <textarea id="prompt" placeholder="Write a fantasy short story about a lost skateboard..."></textarea>
+
+    <div class="row">
+      <div style="flex:1">
+        <select id="style">
+          <option value="story">Story — imaginative</option>
+          <option value="poem">Poem — short</option>
+          <option value="blog">Blog post — friendly</option>
+          <option value="short">Short answer — concise</option>
+        </select>
+      </div>
+      <div>
+        <select id="tone">
+          <option value="neutral">Neutral</option>
+          <option value="funny">Funny</option>
+          <option value="dramatic">Dramatic</option>
+          <option value="informative">Informative</option>
+        </select>
+      </div>
+      <div>
+        <select id="length">
+          <option value="short">Short</option>
+          <option value="medium" selected>Medium</option>
+          <option value="long">Long</option>
+        </select>
+      </div>
+      <div><button id="genBtn">Generate</button></div>
+    </div>
+
+    <div class="meta">This runs locally in your browser — quick and private.</div>
+
+    <div class="result" id="out">No output yet — press Generate.</div>
+
+    <div class="row" style="margin-top:8px">
+      <button id="copyBtn">Copy</button>
+      <button id="downloadBtn">Download .txt</button>
+      <div style="margin-left:auto;color:#94a3b8;font-size:13px">Writing AI (local)</div>
+    </div>
+  </div>
+
+<script>
+(function(){
+  const promptEl = document.getElementById('prompt');
+  const out = document.getElementById('out');
+  const genBtn = document.getElementById('genBtn');
+  const copyBtn = document.getElementById('copyBtn');
+  const downloadBtn = document.getElementById('downloadBtn');
+
+  // Small helper generator - uses template patterns + randomness
+  function generateText(prompt, style, tone, length) {
+    if(!prompt || prompt.trim().length < 2) prompt = "A small adventure";
+
+    const seed = prompt.trim();
+    const words = seed.split(/\s+/);
+    const subject = words.slice(0,4).join(' ');
+    const rand = (n)=> Math.floor(Math.random()*n);
+    const caps = s => s.charAt(0).toUpperCase()+s.slice(1);
+
+    // small phrase pools
+    const openings = [
+      `Once upon a time, ${subject} found themselves`,
+      `In a quiet corner, ${subject} discovered`,
+      `Nobody expected that ${subject} would`,
+      `It began when ${subject} decided to`
+    ];
+    const connectors = [
+      "Suddenly,", "Without warning,", "Strangely,", "To everyone's surprise,"
+    ];
+    const midPhrases = [
+      "a strange light appeared", "the ground hummed", "a tiny voice whispered", "a secret map fluttered out"
+    ];
+    const closers = [
+      "and that changed everything.", "and they laughed about it later.", "and the town never forgot it.", "and they learned something important."
+    ];
+    const adjectives = ["lonely","brave","tiny","curious","reckless","clever"];
+
+    function repeat(n, fn){ let s=''; for(let i=0;i<n;i++){ s += fn(i); } return s; }
+
+    if(style === 'poem') {
+      const lines = [];
+      const L = length === 'short' ? 4 : (length==='medium' ? 8 : 12);
+      for(let i=0;i<L;i++){
+        const a = adjectives[rand(adjectives.length)];
+        const m = midPhrases[rand(midPhrases.length)];
+        const c = connectors[rand(connectors.length)].replace(',','');
+        lines.push(`${caps(c)} ${subject} ${m} — ${a}`);
+      }
+      if(tone === 'dramatic') lines.push("And the stars listened.");
+      return lines.join("\n");
+    }
+
+    if(style === 'short') {
+      let sent = `${caps(openings[rand(openings.length)])} ${midPhrases[rand(midPhrases.length)]}, ${closers[rand(closers.length)]}`;
+      if(tone === 'funny') sent += " (Also: tacos.)";
+      return sent;
+    }
+
+    if(style === 'blog') {
+      const intro = `${caps(openings[rand(openings.length)])} ${midPhrases[rand(midPhrases.length)]}. In this post, we'll explore what happened and why it matters to you.`;
+      const bodyCount = length === 'short' ? 2 : length==='medium' ? 4 : 7;
+      const body = repeat(bodyCount, i=> `\n\nSection ${i+1}: ${caps(connectors[rand(connectors.length)])} ${adjectives[rand(adjectives.length)]} moments when ${subject} ${midPhrases[rand(midPhrases.length)]}.`);
+      const outro = `\n\nIn conclusion, ${subject} shows us that curiosity is useful. Try it yourself.`;
+      return `${intro}${body}${outro}`;
+    }
+
+    // default: story
+    const open = openings[rand(openings.length)];
+    const sceneCount = length === 'short' ? 3 : length === 'medium' ? 6 : 10;
+    let story = `${caps(open)} ${midPhrases[rand(midPhrases.length)]}.`;
+    for(let i=0;i<sceneCount;i++){
+      story += `\n\n${connectors[rand(connectors.length)]} ${subject} ${Math.random()>0.5?'met':'found'} ${adjectives[rand(adjectives.length)]} friends and ${midPhrases[rand(midPhrases.length)]}.`;
+      if(Math.random() < 0.25) story += ` They remembered ${adjectives[rand(adjectives.length)]} lessons.`;
+    }
+    story += `\n\n${closers[rand(closers.length)]}`;
+    if(tone === 'funny') story = story.replace(/\./g, '. Ha!');
+    return story;
+  }
+
+  genBtn.addEventListener('click', ()=>{
+    const style = document.getElementById('style').value;
+    const tone = document.getElementById('tone').value;
+    const length = document.getElementById('length').value;
+    out.textContent = "Generating\u2026";
+    setTimeout(()=>{ // small async feel
+      const txt = generateText(promptEl.value, style, tone, length);
+      out.textContent = txt;
+    }, 120);
+  });
+
+  copyBtn.addEventListener('click', ()=> {
+    navigator.clipboard?.writeText(out.textContent).then(()=>{ alert('Copied!'); }, ()=>{ alert('Copy failed — select text and copy manually.'); });
+  });
+
+  downloadBtn.addEventListener('click', ()=>{
+    const blob = new Blob([out.textContent], {type:'text/plain'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = 'writing.txt'; a.click();
+    URL.revokeObjectURL(url);
+  });
+
+})();
+</script>
+</body>
+</html>
+  </template>
+
+  <!-- Maths AI template (same as before) -->
+  <template id="maths">
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Maths AI — Mini</title>
+<style>
+  body{margin:0;background:linear-gradient(180deg,#061026,#02101a);color:#e6eef8;font-family:Inter,system-ui,Segoe UI,Arial;padding:14px}
+  h1{margin:0 0 12px 0;font-size:18px}
+  .card{background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.03)}
+  input, textarea{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:rgba(255,255,255,0.02);color:white}
+  .row{display:flex;gap:8px;margin-top:8px;align-items:center}
+  button{padding:8px 12px;border-radius:8px;border:0;background:#60a5fa;color:#002;font-weight:700;cursor:pointer}
+  .result{margin-top:12px;background:rgba(255,255,255,0.02);padding:12px;border-radius:8px;min-height:80px;white-space:pre-wrap}
+  .meta{font-size:13px;color:#94a3b8;margin-top:8px}
+  .small{font-size:13px;color:#94a3b8}
+</style>
+</head>
+<body>
+  <h1>Maths AI</h1>
+  <div class="card">
+    <div><strong>Expression or equation</strong></div>
+    <input id="expr" placeholder="Examples: 2+2*3   |   3^2 + sqrt(16)   |   2*x+3=7" />
+    <div class="row">
+      <button id="solveBtn">Solve / Evaluate</button>
+      <button id="clearBtn" style="background:#ef4444;color:white">Clear</button>
+      <div style="margin-left:auto" class="small">Supports ^ for power, functions: sin,cos,tan,sqrt,log,ln,abs,pow,min,max</div>
+    </div>
+
+    <div class="result" id="out">Result will appear here.</div>
+    <div class="meta">This is a local evaluator. It sanitizes inputs before calculating. It can numerically solve simple equations for <code>x</code>.</div>
+  </div>
+
+<script>
+(function(){
+  const exprEl = document.getElementById('expr');
+  const out = document.getElementById('out');
+  const solveBtn = document.getElementById('solveBtn');
+  const clearBtn = document.getElementById('clearBtn');
+
+  // Allowed names/functions
+  const allowedNames = new Set([
+    'sin','cos','tan','asin','acos','atan','sqrt','abs','pow','max','min','exp','log','ln','PI','E','floor','ceil','round'
+  ]);
+
+  // Ensure Math.log10 exists
+  Math.log10 = Math.log10 || function(x){ return Math.log(x)/Math.LN10; };
+
+  // Replace known names with Math.* (ln -> Math.log)
+  function replaceFuncs(s){
+    // implicit multiplication like 2x => 2*x
+    s = s.replace(/(\d)\s*([a-zA-Z\(])/g, '$1*$2');
+    // ^ => **
+    s = s.replace(/\^/g, '**');
+    // map ln( -> Math.log(
+    s = s.replace(/\bln\s*\(/gi, 'Math.log(');
+    s = s.replace(/\blog10\s*\(/gi, 'Math.log10(');
+    s = s.replace(/\blog\s*\(/gi, 'Math.log('); // treat log as natural log
+    // map function names to Math.fn
+    s = s.replace(/\b(sin|cos|tan|asin|acos|atan|sqrt|abs|pow|max|min|exp|floor|ceil|round|PI|E)\b/gi, function(m){
+      if(m.toUpperCase()==='PI') return 'Math.PI';
+      if(m.toUpperCase()==='E') return 'Math.E';
+      if(m.toLowerCase()==='pow') return 'Math.pow';
+      return 'Math.' + m.toLowerCase();
+    });
+    return s;
+  }
+
+  function sanitize(s){
+    // small validation: allow digits, operators, parentheses, letters, commas, spaces, dot, x, =, ^.
+    if(typeof s !== 'string') return false;
+    if(!/^[0-9+\-*/^()., xXeE%a-zA-Z=_\s]*$/.test(s)) return false;
+    // disallow suspicious sequences
+    if(/[;{}\[\]]/.test(s)) return false;
+    // check identifiers
+    const tokens = s.match(/\b([a-zA-Z_]\w*)\b/g) || [];
+    for(const t of tokens){
+      if(t === 'x' || t === 'X') continue;
+      if(!allowedNames.has(t.toLowerCase())) return false;
+    }
+    return true;
+  }
+
+  function safeEval(jsExpr){
+    // Evaluate with Math in scope but no globals exposed.
+    try{
+      const fn = new Function('Math','x','return (' + jsExpr + ');');
+      return fn(Math, undefined);
+    } catch(e){
+      throw e;
+    }
+  }
+
+  // numeric solver for equation containing '=' to find real root for x
+  function solveEquation(left, right){
+    // Build f(x) = left - right
+    // Convert to JS
+    const leftJS = replaceFuncs(left);
+    const rightJS = replaceFuncs(right);
+    // create function f(x)
+    function f(x){
+      try{
+        const fn = new Function('Math','x','return (' + leftJS + ') - (' + rightJS + ');');
+        return fn(Math,x);
+      } catch(e){
+        throw e;
+      }
+    }
+    // search for sign change in intervals
+    const MAX = 1e6;
+    const steps = 200;
+    let a = -1, b = 1, fa=f(a), fb=f(b);
+    // expand until sign change or reach limits
+    let found=false;
+    for(let scale=0; scale<20 && !found; scale++){
+      const A = -Math.pow(2,scale);
+      const B = Math.pow(2,scale);
+      const step = (B - A) / steps;
+      let prevX = A, prevF = f(prevX);
+      for(let i=1;i<=steps;i++){
+        const X = A + step*i; const FX = f(X);
+        if(isFinite(prevF) && isFinite(FX) && prevF === 0) { a=prevX; b=prevX; found=true; break; }
+        if(isFinite(prevF) && isFinite(FX) && prevF*FX <= 0){
+          a = prevX; b = X; fa = prevF; fb = FX; found = true; break;
+        }
+        prevX = X; prevF = FX;
+      }
+    }
+    if(!found) return {error:'No sign change detected — equation may have no real root or is non-linear beyond this solver.'};
+
+    // bisection
+    let lo=a, hi=b, flo=fa, fhi=fb;
+    for(let iter=0; iter<80; iter++){
+      const mid = (lo+hi)/2; const fmid = f(mid);
+      if(!isFinite(fmid)) break;
+      if(Math.abs(fmid) < 1e-9) { lo=hi=mid; break; }
+      if(flo * fmid <= 0){ hi = mid; fhi = fmid; } else { lo = mid; flo = fmid; }
+      if(Math.abs(hi-lo) < 1e-12) break;
+    }
+    const root = (lo+hi)/2;
+    return {root, a, b};
+  }
+
+  solveBtn.addEventListener('click', ()=>{
+    const raw = exprEl.value.trim();
+    if(!raw){ out.textContent = 'Enter an expression or equation.'; return; }
+    if(!sanitize(raw)){ out.textContent = 'Input contains disallowed characters or unknown functions. Allowed functions: sin,cos,tan,sqrt,log,ln,abs,pow,max,min,exp,PI,E'; return; }
+
+    // equation?
+    if(raw.includes('=')){
+      const parts = raw.split('=');
+      if(parts.length !== 2){ out.textContent = 'Only simple single "=" equations are supported.'; return; }
+      const L = parts[0].trim(), R = parts[1].trim();
+      try{
+        const res = solveEquation(L,R);
+        if(res.error){ out.textContent = 'Solver: ' + res.error; return; }
+        out.textContent = `Equation: ${L} = ${R}\nConverted: f(x) = (${replaceFuncs(L)}) - (${replaceFuncs(R)})\nFound root (approx): x = ${res.root}\nSearch interval used: [${res.a}, ${res.b}]`;
+      } catch(e){
+        out.textContent = 'Error solving: ' + e.message;
+      }
+      return;
+    }
+
+    // plain expression evaluation
+    try{
+      const js = replaceFuncs(raw);
+      // quick check: no disallowed tokens after transform
+      if(!/^[0-9+\-*/().,*\sMathPIEoxXeE\^*powsincoastanlrqgmbufdt]+$/i.test(js)) {
+        // this is just a loose check — it's okay if false positive rarely
+      }
+      // evaluate safely by using new Function with Math in scope
+      const fn = new Function('Math','return (' + js + ');');
+      const val = fn(Math);
+      out.textContent = `Expression: ${raw}\nJS form: ${js}\nResult: ${val}`;
+    } catch(e){
+      out.textContent = 'Error evaluating expression: ' + e.message;
+    }
+  });
+
+  clearBtn.addEventListener('click', ()=>{ exprEl.value = ''; out.textContent = 'Cleared.'; });
+
+})();
+</script>
+</body>
+</html>
+  </template>
+
+  <script>
+    // Panic button immediate redirect
+    const panicBtn = document.getElementById('panicBtn');
+    panicBtn.addEventListener('click', ()=> {
+      // immediate redirect (no prompt)
+      window.location.href = 'https://docs.google.com/document/u/0/';
+    });
+
+    // Game/tool loading logic
+    const frame = document.getElementById('playerFrame');
+    const title = document.getElementById('playerTitle');
+    let currentId = null;
+
+    function loadGame(id){
+      const t = document.getElementById(id);
+      if(!t) return;
+      const html = t.innerHTML;
+      frame.srcdoc = html;
+      currentId = id;
+      const pretty = {
+        pvz: 'Plants vs Zombies',
+        clash: 'Clash Royale (Mini)',
+        blox: 'Blox Fruits (Mini)',
+        bsod: 'Blue Screen (Fake)',
+        writing: 'Writing AI',
+        maths: 'Maths AI'
+      }[id] || id;
+      title.textContent = pretty + ' — loaded';
+    }
+
+    function openInNewTab(){
+      if(!currentId) return alert('Load a game/tool first.');
+      const html = document.getElementById(currentId).innerHTML;
+      const w = window.open('', '_blank');
+      if(!w) return alert('Popup blocked — allow popups for this site to open in a new tab.');
+      w.document.open();
+      w.document.write(html);
+      w.document.close();
+    }
+
+    document.getElementById('openNew').addEventListener('click', openInNewTab);
+    document.getElementById('reloadGame').addEventListener('click', ()=>{ if(currentId) loadGame(currentId); });
+
+    // click handlers for cards
+    document.querySelectorAll('.game-card').forEach(card=>{
+      card.addEventListener('click', ()=> loadGame(card.dataset.game));
+      card.addEventListener('keydown', (e)=>{ if(e.key === 'Enter' || e.key === ' ') { e.preventDefault(); loadGame(card.dataset.game); } });
+    });
+
+    // keyboard quick-panic: press the "P" key to panic
+    window.addEventListener('keydown', (e)=>{
+      if(e.key.toLowerCase() === 'p'){ window.location.href = 'https://docs.google.com/document/u/0/'; }
+    });
+
+    // optionally load the writing AI by default
+    // loadGame('writing');
+  </script>
+</body>
+</html>
